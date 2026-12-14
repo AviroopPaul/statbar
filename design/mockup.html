@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Statbar Popover Mockup</title>
+<style>
+:root{
+  --pop-bg: rgba(246,246,248,.82);
+  --pop-border: rgba(0,0,0,.12);
+  --pop-shadow: 0 14px 44px rgba(0,0,0,.22), 0 0 0 .5px rgba(0,0,0,.16);
+  --text:#1d1d1f; --text-2:rgba(29,29,31,.6); --text-3:rgba(29,29,31,.4);
+  --sep:rgba(0,0,0,.08); --track:rgba(0,0,0,.07); --card:rgba(255,255,255,.55); --card-b:rgba(0,0,0,.05);
+  --seg-bg:rgba(0,0,0,.06); --seg-on:#fff; --seg-shadow:0 1px 3px rgba(0,0,0,.14), 0 0 0 .5px rgba(0,0,0,.05);
+  --hover:rgba(0,0,0,.05);
+  --bar-bg:rgba(255,255,255,.55); --bar-text:#1d1d1f;
+  --green:#34c759; --yellow:#f5b70a; --red:#ff3b30; --accent:#2f6fea;
+  --c1:#5b8def; --c2:#e5884b; --c3:#b07fd6; --c4:#9aa3ad; --c5:#3fb7a0;
+  --wall: radial-gradient(1200px 700px at 20% 0%, #c7d3e6 0%, transparent 60%), radial-gradient(900px 700px at 90% 30%, #e6d7c5 0%, transparent 55%), #d9dde3;
+}
+:root[data-theme="dark"]{
+  --pop-bg:rgba(36,36,40,.78); --pop-border:rgba(255,255,255,.12);
+  --pop-shadow:0 14px 48px rgba(0,0,0,.6), 0 0 0 .5px rgba(0,0,0,.6);
+  --text:#f2f2f4; --text-2:rgba(242,242,244,.62); --text-3:rgba(242,242,244,.38);
+  --sep:rgba(255,255,255,.09); --track:rgba(255,255,255,.09); --card:rgba(255,255,255,.05); --card-b:rgba(255,255,255,.06);
+  --seg-bg:rgba(255,255,255,.07); --seg-on:rgba(255,255,255,.16); --seg-shadow:0 1px 3px rgba(0,0,0,.4);
+  --hover:rgba(255,255,255,.06);
+  --bar-bg:rgba(20,20,22,.45); --bar-text:#f2f2f4;
+  --wall: radial-gradient(1200px 700px at 20% 0%, #26324a 0%, transparent 60%), radial-gradient(900px 700px at 90% 30%, #3a2e26 0%, transparent 55%), #15171b;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --pop-bg:rgba(36,36,40,.78); --pop-border:rgba(255,255,255,.12);
+    --pop-shadow:0 14px 48px rgba(0,0,0,.6), 0 0 0 .5px rgba(0,0,0,.6);
+    --text:#f2f2f4; --text-2:rgba(242,242,244,.62); --text-3:rgba(242,242,244,.38);
+    --sep:rgba(255,255,255,.09); --track:rgba(255,255,255,.09); --card:rgba(255,255,255,.05); --card-b:rgba(255,255,255,.06);
+    --seg-bg:rgba(255,255,255,.07); --seg-on:rgba(255,255,255,.16); --seg-shadow:0 1px 3px rgba(0,0,0,.4);
+    --hover:rgba(255,255,255,.06);
+    --bar-bg:rgba(20,20,22,.45); --bar-text:#f2f2f4;
+    --wall: radial-gradient(1200px 700px at 20% 0%, #26324a 0%, transparent 60%), radial-gradient(900px 700px at 90% 30%, #3a2e26 0%, transparent 55%), #15171b;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--wall); color:var(--text); min-height:100vh; overflow-x:hidden;
+  font:13px/1.3 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.num{font-variant-numeric:tabular-nums}
+svg.ic{width:15px;height:15px;flex:none}
+
+/* menu bar */
+.menubar{height:26px; display:flex; align-items:center; gap:16px; padding:0 14px; background:var(--bar-bg);
+  backdrop-filter:blur(30px) saturate(1.6); -webkit-backdrop-filter:blur(30px) saturate(1.6); color:var(--bar-text)}
+.menubar .left{margin-right:auto; display:flex; gap:18px; font-weight:500}
+.menubar .left span+span{font-weight:400}
+.mb-item{display:flex; align-items:center; gap:5px; padding:2px 7px; border-radius:5px; user-select:none; cursor:default}
+.mb-item.active{background:rgba(127,127,127,.28)}
+.dot{width:8px;height:8px;border-radius:50%}
+
+/* popover */
+.pop{
+  position:absolute; top:34px; width:340px; border-radius:14px; padding:10px;
+  background:var(--pop-bg); border:.5px solid var(--pop-border); box-shadow:var(--pop-shadow);
+  backdrop-filter:blur(40px) saturate(1.8); -webkit-backdrop-filter:blur(40px) saturate(1.8);
+}
+.pop::before{ /* arrow */
+  content:""; position:absolute; top:-7px; left:var(--arrow,50%); width:14px; height:14px; transform:translateX(-50%) rotate(45deg);
+  background:var(--pop-bg); border-left:.5px solid var(--pop-border); border-top:.5px solid var(--pop-border); border-top-left-radius:3px;
+  backdrop-filter:blur(40px);
+}
+
+/* tabs */
+.seg{display:grid; grid-template-columns:repeat(4,1fr); gap:2px; padding:2px; border-radius:9px; background:var(--seg-bg); position:relative}
+.seg button{all:unset; display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 0 5px; border-radius:7px;
+  font-size:11px; font-weight:500; color:var(--text-2); cursor:default; position:relative; z-index:1}
+.seg button .tv{font-size:10.5px; font-weight:600; color:var(--text-3)}
+.seg button.on{color:var(--text)}
+.seg button.on .tv{color:var(--text-2)}
+.seg button .tdot{position:absolute; top:6px; right:12px; width:6px; height:6px; border-radius:50%}
+.seg .thumb{position:absolute; top:2px; bottom:2px; left:2px; border-radius:7px; background:var(--seg-on); box-shadow:var(--seg-shadow);
+  transition:transform .22s cubic-bezier(.3,.7,.2,1)}
+.seg button svg.ic{width:16px;height:16px}
+
+/* views */
+.views{position:relative; margin-top:10px}
+.view{display:none; animation:fade .18s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0; transform:translateY(3px)} to{opacity:1; transform:none}}
+
+.hero{display:flex; align-items:center; gap:14px; padding:4px 4px 10px}
+.ring{width:84px; height:84px; flex:none; position:relative}
+.ring svg{width:100%; height:100%; transform:rotate(-90deg)}
+.ring circle{fill:none; stroke-width:9}
+.ring .bg{stroke:var(--track)}
+.ring .seg-arc{transition:stroke-dasharray .6s ease, stroke-dashoffset .6s ease; stroke-linecap:butt}
+.ring .label{position:absolute; inset:0; display:grid; place-items:center; text-align:center}
+.ring .label b{font-size:20px; font-weight:650; letter-spacing:-.02em; display:block}
+.ring .label small{font-size:9.5px; color:var(--text-3); font-weight:600; letter-spacing:.04em}
+.hero .meta{flex:1; min-width:0}
+.hero .title{font-size:12px; color:var(--text-2); margin-bottom:2px}
+.hero .bignum{font-size:22px; font-weight:650; letter-spacing:-.02em}
+.hero .bignum span:not([id]){font-size:13px; color:var(--text-2); font-weight:500}
+.pill{display:inline-flex; align-items:center; gap:5px; margin-top:6px; font-size:11px; font-weight:600; padding:2px 8px; border-radius:20px}
+
+.card{background:var(--card); border:.5px solid var(--card-b); border-radius:10px; padding:9px 10px; margin-top:8px}
+.card h5{font-size:10.5px; font-weight:650; color:var(--text-3); letter-spacing:.05em; display:flex; align-items:center; margin-bottom:7px}
+.card h5 .r{margin-left:auto; font-weight:500; letter-spacing:0; font-size:11px; color:var(--text-2)}
+.legend{display:grid; grid-template-columns:8px 1fr auto; gap:6px 8px; align-items:center; font-size:12px}
+.legend .sw{width:8px;height:8px;border-radius:2px}
+.legend .v{color:var(--text-2); text-align:right}
+.graph{display:block; width:100%; height:56px}
+.graph .grid{stroke:var(--sep); stroke-width:1}
+.tiles{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:8px}
+.tiles.two{grid-template-columns:repeat(2,1fr)}
+.tile{background:var(--card); border:.5px solid var(--card-b); border-radius:9px; padding:7px 9px}
+.tile small{display:flex; align-items:center; gap:5px; font-size:10.5px; color:var(--text-3); font-weight:600; margin-bottom:2px}
+.tile b{font-size:14px; font-weight:650}
+.tile b span{font-size:11px; font-weight:500; color:var(--text-2)}
+.tile .sub{font-size:10.5px; color:var(--text-2); margin-top:1px}
+.tile svg.spark{display:block; width:100%; height:22px; margin-top:4px}
+.cores{display:grid; grid-template-columns:repeat(8,1fr); gap:5px; height:54px}
+.core{display:flex; flex-direction:column; align-items:center; gap:3px}
+.core .col{flex:1; width:100%; background:var(--track); border-radius:3px; position:relative; overflow:hidden}
+.core .col i{position:absolute; left:0; right:0; bottom:0; border-radius:3px; transition:height .6s ease}
+.core span{font-size:9.5px; color:var(--text-3); font-weight:600}
+.procs .p{display:flex; align-items:center; gap:8px; padding:4px 2px; font-size:12px}
+.procs .p + .p{border-top:.5px solid var(--sep)}
+.procs .appic{width:18px;height:18px;border-radius:5px;display:grid;place-items:center;color:#fff;font-size:9.5px;font-weight:700;flex:none}
+.procs .n{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.procs .mini{width:60px; height:4px; border-radius:2px; background:var(--track); overflow:hidden}
+.procs .mini i{display:block; height:100%; border-radius:2px}
+.procs .v{width:52px; text-align:right; color:var(--text-2)}
+.bar{height:10px; border-radius:5px; background:var(--track); overflow:hidden; display:flex}
+.bar i{display:block; height:100%; transition:width .6s ease}
+.vol{display:flex; align-items:center; gap:9px; font-size:12px; padding:3px 0}
+.vol .grow{flex:1}
+.vol .bar{height:5px; margin-top:4px}
+
+/* footer */
+.foot{display:flex; align-items:center; gap:4px; margin-top:10px; padding-top:8px; border-top:.5px solid var(--sep)}
+.foot .spacer{flex:1}
+.ibtn{all:unset; display:flex; align-items:center; gap:6px; padding:5px 8px; border-radius:7px; color:var(--text-2); font-size:12px; cursor:default}
+.ibtn:hover{background:var(--hover); color:var(--text)}
+.ibtn.on{background:var(--hover); color:var(--text)}
+.upd{font-size:10.5px; color:var(--text-3); padding-left:4px}
+
+/* settings view */
+.set-row{display:flex; align-items:center; gap:10px; padding:8px 4px; font-size:12.5px}
+.set-row + .set-row{border-top:.5px solid var(--sep)}
+.set-row .grow{flex:1}
+.mini-seg{display:flex; background:var(--seg-bg); border-radius:7px; padding:2px; gap:2px}
+.mini-seg button{all:unset; padding:3px 8px; border-radius:5px; font-size:11.5px; color:var(--text-2); cursor:default}
+.mini-seg button.on{background:var(--seg-on); color:var(--text); box-shadow:var(--seg-shadow)}
+.switch{width:32px; height:19px; border-radius:10px; background:var(--track); position:relative; cursor:default; transition:background .2s}
+.switch::after{content:""; position:absolute; top:2px; left:2px; width:15px; height:15px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.25); transition:transform .2s}
+.switch.on{background:var(--green)}
+.switch.on::after{transform:translateX(13px)}
+.back{all:unset; display:flex; align-items:center; gap:4px; font-size:12px; color:var(--accent); cursor:default; padding:2px 4px 8px}
+
+/* page chrome */
+.toolbar{position:fixed; right:16px; bottom:16px; display:flex; gap:6px; z-index:20}
+.toolbar button{font:inherit; font-size:12px; padding:6px 11px; border-radius:7px; border:.5px solid var(--pop-border); background:var(--pop-bg); color:var(--text); cursor:pointer}
+.toolbar button.on{background:var(--accent); color:#fff; border-color:transparent}
+.note{position:fixed; left:16px; bottom:16px; max-width:340px; font-size:12px; color:var(--text-2); background:var(--pop-bg); padding:10px 12px; border-radius:9px; border:.5px solid var(--pop-border)}
+.note b{color:var(--text)}
+@media (max-width:760px){.note{display:none}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-cpu" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="4.5" y="4.5" width="11" height="11" rx="2.2"/><rect x="7.5" y="7.5" width="5" height="5" rx=".8"/><path d="M7.5 2v2.5M10 2v2.5M12.5 2v2.5M7.5 15.5V18M10 15.5V18M12.5 15.5V18M2 7.5h2.5M2 10h2.5M2 12.5h2.5M15.5 7.5H18M15.5 10H18M15.5 12.5H18"/></g></symbol>
+    <symbol id="i-mem" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="15" height="7" rx="1.2"/><path d="M5.5 8v2M8.5 8v2M11.5 8v2M14.5 8v2"/><path d="M4 12.5v2.5M7 12.5v2.5M10 12.5v2.5M13 12.5v2.5M16 12.5v2.5"/></g></symbol>
+    <symbol id="i-disk" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="2.5" y="5.5" width="15" height="9" rx="2.2"/><path d="M2.8 11h14.4"/><circle cx="14.3" cy="12.75" r=".6" fill="currentColor"/><path d="M5 12.75h4"/></g></symbol>
+    <symbol id="i-sys" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10.5h3l2-5 3 9 2-6 1.5 2h3.5"/></g></symbol>
+    <symbol id="i-gpu" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M10 2.8 17 6.6 10 10.4 3 6.6z"/><path d="M3 10.2l7 3.8 7-3.8"/><path d="M3 13.6l7 3.8 7-3.8"/></g></symbol>
+    <symbol id="i-net" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 16V4M3.5 7l3-3 3 3"/><path d="M13.5 4v12M10.5 13l3 3 3-3"/></g></symbol>
+    <symbol id="i-bat" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="6" width="14" height="8" rx="2.2"/><path d="M18 8.6v2.8" stroke-linecap="round"/></g><rect x="3.8" y="7.8" width="8.4" height="4.4" rx="1" fill="currentColor"/></symbol>
+    <symbol id="i-temp" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M8.2 11.6V4.5a1.8 1.8 0 0 1 3.6 0v7.1a3.4 3.4 0 1 1-3.6 0z"/><path d="M10 8v5.2"/></g><circle cx="10" cy="14.4" r="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M10 6v4.2l2.8 1.8"/></g></symbol>
+    <symbol id="i-gear" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M8.6 2.5h2.8l.4 2.1 1.5.9 2-.8 1.4 2.4-1.6 1.4v1.8l1.6 1.4-1.4 2.4-2-.8-1.5.9-.4 2.1H8.6l-.4-2.1-1.5-.9-2 .8-1.4-2.4 1.6-1.4V9.1L3.3 7.7l1.4-2.4 2 .8 1.5-.9z"/><circle cx="10" cy="10" r="2.4"/></g></symbol>
+    <symbol id="i-chart" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="15" height="14" rx="2.5"/><path d="M5.5 12.5l2.5-3 2.5 2 4-5"/></g></symbol>
+    <symbol id="i-power" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M10 3v6"/><path d="M6.2 5.4a6 6 0 1 0 7.6 0"/></g></symbol>
+    <symbol id="i-back" viewBox="0 0 10 10"><path d="M6.5 1.5 3 5l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<div class="menubar">
+  <div class="left"><span>Finder</span><span>File</span><span>Edit</span><span>View</span></div>
+  <div class="mb-item active" id="statusItem"><span class="dot" id="sbDot"></span><span class="num" id="sbText">81%</span></div>
+  <span>Wed 22 Oct&nbsp; 4:12 PM</span>
+</div>
+
+<div class="pop" id="pop">
+  <div id="mainArea">
+    <div class="seg" id="tabs">
+      <div class="thumb" id="thumb"></div>
+      <button data-tab="mem" class="on"><span class="tdot" id="tdMem"></span><svg class="ic"><use href="#i-mem"/></svg>Memory<span class="tv num" id="tvMem">81%</span></button>
+      <button data-tab="cpu"><span class="tdot" id="tdCpu"></span><svg class="ic"><use href="#i-cpu"/></svg>CPU<span class="tv num" id="tvCpu">19%</span></button>
+      <button data-tab="disk"><span class="tdot" id="tdDisk"></span><svg class="ic"><use href="#i-disk"/></svg>Disk<span class="tv num" id="tvDisk">80%</span></button>
+      <button data-tab="sys"><svg class="ic"><use href="#i-sys"/></svg>System<span class="tv">GPU 16%</span></button>
+    </div>
+
+    <div class="views">
+      <!-- MEMORY -->
+      <section class="view on" id="v-mem">
+        <div class="hero">
+          <div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42"/><g id="memRing"></g></svg>
+            <div class="label"><div><b class="num" id="memRingPct">81%</b><small>USED</small></div></div></div>
+          <div class="meta">
+            <div class="title">Memory used</div>
+            <div class="bignum num"><span id="memUsed">6.5</span> <span>of 8 GB</span></div>
+            <div class="pill" id="pressPill">● Pressure: Warning</div>
+          </div>
+        </div>
+        <div class="card">
+          <h5>BREAKDOWN</h5>
+          <div class="legend num">
+            <span class="sw" style="background:var(--c1)"></span><span>App memory</span><span class="v" id="lgApp">3.4 GB</span>
+            <span class="sw" style="background:var(--c2)"></span><span>Wired</span><span class="v" id="lgWired">1.7 GB</span>
+            <span class="sw" style="background:var(--c3)"></span><span>Compressed</span><span class="v" id="lgComp">1.4 GB</span>
+            <span class="sw" style="background:var(--c4)"></span><span>Cached files</span><span class="v">0.9 GB</span>
+          </div>
+        </div>
+        <div class="card">
+          <h5>PRESSURE, LAST 2 MIN<span class="r num">Swap 12.3 GB</span></h5>
+          <svg class="graph" id="memGraph" viewBox="0 0 300 56" preserveAspectRatio="none"></svg>
+        </div>
+        <div class="card procs"><h5>TOP MEMORY</h5><div id="memProcs"></div></div>
+      </section>
+
+      <!-- CPU -->
+      <section class="view" id="v-cpu">
+        <div class="hero">
+          <div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42"/><g id="cpuRing"></g></svg>
+            <div class="label"><div><b class="num" id="cpuRingPct">19%</b><small>LOAD</small></div></div></div>
+          <div class="meta">
+            <div class="title">Apple M1, 8 cores</div>
+            <div class="bignum num"><span id="cpuUser">11%</span> <span>user</span>&nbsp; <span id="cpuSys">8%</span> <span>system</span></div>
+            <div class="pill" style="background:var(--track);color:var(--text-2)">Load 2.8 · 3.6 · 4.2</div>
+          </div>
+        </div>
+        <div class="card">
+          <h5>HISTORY, LAST 2 MIN<span class="r"><span style="color:var(--c1)">■</span> user&nbsp; <span style="color:var(--c2)">■</span> system</span></h5>
+          <svg class="graph" id="cpuGraph" viewBox="0 0 300 56" preserveAspectRatio="none"></svg>
+        </div>
+        <div class="card"><h5>CORES<span class="r">4 performance, 4 efficiency</span></h5><div class="cores" id="cores"></div></div>
+        <div class="card procs"><h5>TOP CPU</h5><div id="cpuProcs"></div></div>
+      </section>
+
+      <!-- DISK -->
+      <section class="view" id="v-disk">
+        <div class="hero">
+          <div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42"/><g id="diskRing"></g></svg>
+            <div class="label"><div><b class="num">80%</b><small>FULL</small></div></div></div>
+          <div class="meta">
+            <div class="title">Macintosh HD</div>
+            <div class="bignum num">49 GB <span>free of 245 GB</span></div>
+            <div class="pill" style="background:var(--track);color:var(--text-2)">APFS, encrypted</div>
+          </div>
+        </div>
+        <div class="card">
+          <h5>SPACE</h5>
+          <div class="legend num">
+            <span class="sw" style="background:var(--c1)"></span><span>Used</span><span class="v">176 GB</span>
+            <span class="sw" style="background:var(--c4)"></span><span>Purgeable</span><span class="v">20 GB</span>
+            <span class="sw" style="background:var(--track)"></span><span>Free</span><span class="v">49 GB</span>
+          </div>
+        </div>
+        <div class="tiles two">
+          <div class="tile"><small>READ</small><b class="num" id="dRead">2.1 <span>MB/s</span></b><svg class="spark" id="readSpark" viewBox="0 0 120 22" preserveAspectRatio="none"></svg></div>
+          <div class="tile"><small>WRITE</small><b class="num" id="dWrite">640 <span>KB/s</span></b><svg class="spark" id="writeSpark" viewBox="0 0 120 22" preserveAspectRatio="none"></svg></div>
+        </div>
+        <div class="card">
+          <h5>VOLUMES</h5>
+          <div class="vol"><svg class="ic" style="color:var(--text-2)"><use href="#i-disk"/></svg><div class="grow"><div style="display:flex"><span>Macintosh HD</span><span class="num" style="margin-left:auto;color:var(--text-2)">196 / 245 GB</span></div><div class="bar"><i style="width:80%;background:var(--yellow)"></i></div></div></div>
+          <div class="vol"><svg class="ic" style="color:var(--text-2)"><use href="#i-disk"/></svg><div class="grow"><div style="display:flex"><span>Backup SSD</span><span class="num" style="margin-left:auto;color:var(--text-2)">412 / 1000 GB</span></div><div class="bar"><i style="width:41%;background:var(--green)"></i></div></div></div>
+        </div>
+      </section>
+
+      <!-- SYSTEM -->
+      <section class="view" id="v-sys">
+        <div class="tiles two" style="margin-top:0">
+          <div class="tile"><small><svg class="ic"><use href="#i-gpu"/></svg>GPU</small><b class="num" id="gpuVal">16%</b><svg class="spark" id="gpuSpark" viewBox="0 0 120 22" preserveAspectRatio="none"></svg></div>
+          <div class="tile"><small><svg class="ic"><use href="#i-bat"/></svg>BATTERY</small><b class="num">80%</b><div class="sub">On AC, charging paused</div><div class="bar" style="height:5px;margin-top:6px"><i style="width:80%;background:var(--green)"></i></div></div>
+        </div>
+        <div class="card">
+          <h5><svg class="ic" style="margin-right:5px"><use href="#i-net"/></svg>NETWORK<span class="r num" id="netNow">↓ 1.2 MB/s&nbsp; ↑ 40 KB/s</span></h5>
+          <svg class="graph" id="netGraph" viewBox="0 0 300 56" preserveAspectRatio="none"></svg>
+          <div class="legend num" style="margin-top:6px; grid-template-columns:8px 1fr auto 8px 1fr auto">
+            <span class="sw" style="background:var(--c5)"></span><span>Down</span><span class="v">Wi-Fi</span>
+            <span class="sw" style="background:var(--c3)"></span><span>Up</span><span class="v">192.168.1.24</span>
+          </div>
+        </div>
+        <div class="tiles">
+          <div class="tile"><small><svg class="ic"><use href="#i-temp"/></svg>THERMAL</small><b>Nominal</b></div>
+          <div class="tile"><small><svg class="ic"><use href="#i-clock"/></svg>UPTIME</small><b class="num">10d <span>17h</span></b></div>
+          <div class="tile"><small><svg class="ic"><use href="#i-sys"/></svg>PROCESSES</small><b class="num">612</b></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- SETTINGS (replaces tabs in place) -->
+  <div id="settingsArea" style="display:none">
+    <button class="back" id="backBtn"><svg class="ic" style="width:10px;height:10px"><use href="#i-back"/></svg>Back</button>
+    <div class="card" style="margin-top:0">
+      <div class="set-row"><span class="grow">Menu bar shows</span>
+        <div class="mini-seg" data-group="show"><button class="on">RAM</button><button>CPU</button><button>Disk</button><button>RAM + CPU</button></div></div>
+      <div class="set-row"><span class="grow">Refresh every</span>
+        <div class="mini-seg" data-group="ref"><button>1s</button><button class="on">2s</button><button>5s</button></div></div>
+      <div class="set-row"><span class="grow">Launch at login</span><div class="switch" id="loginSw"></div></div>
+      <div class="set-row"><span class="grow">Color dot</span><span style="color:var(--text-2);font-size:12px">green &lt; 60%, yellow &lt; 80%, red</span></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <button class="ibtn" title="Settings" id="gearBtn"><svg class="ic"><use href="#i-gear"/></svg></button>
+    <button class="ibtn"><svg class="ic"><use href="#i-chart"/></svg>Activity Monitor</button>
+    <span class="spacer"></span>
+    <span class="upd">updated just now</span>
+    <button class="ibtn" title="Quit Statbar"><svg class="ic"><use href="#i-power"/></svg></button>
+  </div>
+</div>
+
+<div class="note"><b>Statbar popover mockup.</b> Click the status item to toggle. Tabs swap the view in place, the gear swaps in settings. Fake data, updates every 2 s. Native build: NSPopover + segmented control, SF Symbols.</div>
+<div class="toolbar"><button data-t="light">Light</button><button data-t="dark">Dark</button></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const level = v => v >= 80 ? 'var(--red)' : v >= 60 ? 'var(--yellow)' : 'var(--green)';
+const walk = (v,lo,hi,st) => Math.max(lo, Math.min(hi, v + (Math.random()-.5)*st));
+const pop = $('#pop');
+
+// placement under status item
+function place(){
+  const r = $('#statusItem').getBoundingClientRect(), w = 340;
+  const center = r.left + r.width/2;
+  const left = Math.max(12, Math.min(center - w/2, innerWidth - w - 12));
+  pop.style.left = left + 'px';
+  pop.style.setProperty('--arrow', (center - left) + 'px');
+}
+addEventListener('resize', place); place();
+$('#statusItem').addEventListener('click', () => {
+  const hidden = pop.style.display === 'none';
+  pop.style.display = hidden ? '' : 'none';
+  $('#statusItem').classList.toggle('active', hidden);
+});
+
+// tabs
+const tabs = [...document.querySelectorAll('#tabs button')];
+function selectTab(btn){
+  tabs.forEach(b => b.classList.toggle('on', b === btn));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + btn.dataset.tab));
+  const t = $('#thumb'); t.style.width = btn.offsetWidth + 'px'; t.style.transform = `translateX(${btn.offsetLeft - 2}px)`;
+}
+tabs.forEach(b => b.addEventListener('click', () => selectTab(b)));
+requestAnimationFrame(() => selectTab(tabs[0]));
+addEventListener('resize', () => selectTab(tabs.find(b => b.classList.contains('on'))));
+
+// settings in place
+$('#gearBtn').addEventListener('click', () => {
+  const s = $('#settingsArea').style.display === 'none';
+  $('#settingsArea').style.display = s ? '' : 'none'; $('#mainArea').style.display = s ? 'none' : '';
+  $('#gearBtn').classList.toggle('on', s);
+  if (!s) selectTab(tabs.find(b => b.classList.contains('on')));
+});
+$('#backBtn').addEventListener('click', () => $('#gearBtn').click());
+document.querySelectorAll('.mini-seg').forEach(g => g.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+  g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  if (g.dataset.group === 'show') { state.show = b.textContent; render(); }
+})));
+$('#loginSw').addEventListener('click', e => e.currentTarget.classList.toggle('on'));
+document.querySelectorAll('.toolbar button').forEach(b => b.addEventListener('click', () => {
+  document.documentElement.dataset.theme = b.dataset.t;
+  document.querySelectorAll('.toolbar button').forEach(x => x.classList.toggle('on', x === b));
+}));
+
+// drawing helpers
+const C = 2 * Math.PI * 42;
+function ring(el, parts){ // parts: [[pct, color], ...]
+  let off = 0;
+  el.innerHTML = parts.map(([p, c]) => {
+    const len = p / 100 * C, s = `<circle class="seg-arc" cx="50" cy="50" r="42" stroke="${c}" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}"/>`;
+    off += len; return s;
+  }).join('');
+}
+function areaPath(vals, w, h, max, base){
+  const st = w / (vals.length - 1);
+  const top = vals.map((v,i) => [i*st, h - ((base ? base[i] : 0) + v) / max * h]);
+  const bot = vals.map((v,i) => [i*st, h - (base ? base[i] : 0) / max * h]).reverse();
+  return 'M' + top.map(p => p.map(n => n.toFixed(1)).join(' ')).join(' L') + ' L' + bot.map(p => p.map(n => n.toFixed(1)).join(' ')).join(' L') + ' Z';
+}
+function linePath(vals, w, h, max){
+  const st = w / (vals.length - 1);
+  return vals.map((v,i) => `${i?'L':'M'}${(i*st).toFixed(1)} ${(h - v/max*h).toFixed(1)}`).join(' ');
+}
+const grid = (w,h) => [.25,.5,.75].map(f => `<line class="grid" x1="0" x2="${w}" y1="${h*f}" y2="${h*f}"/>`).join('');
+function spark(el, vals, color, max){
+  el.innerHTML = `<path d="${linePath(vals,120,22,max)} L120 22 L0 22 Z" fill="${color}" opacity=".18"/><path d="${linePath(vals,120,22,max)}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linejoin="round"/>`;
+}
+function procs(el, list, fmt, max){
+  el.innerHTML = list.map(([n,c,v]) => `<div class="p"><span class="appic" style="background:${c}">${n[0]}</span><span class="n">${n}</span><span class="mini"><i style="width:${Math.min(100, v/max*100)}%;background:${c}"></i></span><span class="v num">${fmt(v)}</span></div>`).join('');
+}
+
+// fake data
+const N = 60, mk = (f) => Array.from({length:N}, f);
+const state = { show:'RAM', mem:81, user:11, sys:8, disk:80,
+  memH: mk(() => 70 + Math.random()*12), userH: mk(() => 6 + Math.random()*12), sysH: mk(() => 3 + Math.random()*6),
+  downH: mk(() => Math.random()*2), upH: mk(() => Math.random()*.4), gpuH: mk(() => 8 + Math.random()*14),
+  readH: mk(() => Math.random()*4), writeH: mk(() => Math.random()*1.2), cores:[38,26,20,14,8,5,3,2] };
+const memProcs = [['Dia','#4a7bd8',11.5],['VirtualMachine','#6e6e73',3.3],['Claude','#c46a45',2.4],['WindowServer','#8e8e93',.6],['Finder','#3d8be8',.2]];
+const cpuProcs = [['Dia','#4a7bd8',7.8],['WindowServer','#8e8e93',4.1],['Claude','#c46a45',3.2],['kernel_task','#6e6e73',2.0],['Statbar','#34a853',.1]];
+const push = (a, v) => { a.push(v); a.shift(); };
+
+function render(){
+  const cpu = state.user + state.sys;
+  const vals = {RAM:[state.mem], CPU:[cpu], Disk:[state.disk], 'RAM + CPU':[state.mem, cpu]}[state.show];
+  $('#sbText').textContent = vals.map(v => Math.round(v) + '%').join(' · ');
+  $('#sbDot').style.background = level(Math.max(...vals));
+  $('#tvMem').textContent = Math.round(state.mem) + '%'; $('#tdMem').style.background = level(state.mem);
+  $('#tvCpu').textContent = Math.round(cpu) + '%';       $('#tdCpu').style.background = level(cpu);
+  $('#tvDisk').textContent = Math.round(state.disk) + '%'; $('#tdDisk').style.background = level(state.disk);
+
+  // memory
+  const app = state.mem*.52, wired = state.mem*.26, comp = state.mem*.22;
+  ring($('#memRing'), [[app,'var(--c1)'],[wired,'var(--c2)'],[comp,'var(--c3)'],[11,'var(--c4)']]);
+  $('#memRingPct').textContent = Math.round(state.mem) + '%';
+  $('#memUsed').textContent = (state.mem/100*8).toFixed(1);
+  $('#lgApp').textContent = (app/100*8).toFixed(1)+' GB'; $('#lgWired').textContent = (wired/100*8).toFixed(1)+' GB'; $('#lgComp').textContent = (comp/100*8).toFixed(1)+' GB';
+  const warn = state.mem >= 80, pill = $('#pressPill');
+  pill.textContent = '● Pressure: ' + (warn ? 'Warning' : 'Normal');
+  pill.style.background = warn ? 'rgba(245,183,10,.18)' : 'rgba(52,199,89,.16)'; pill.style.color = warn ? '#c28a00' : '#248a3d';
+  $('#memGraph').innerHTML = grid(300,56) + `<path d="${areaPath(state.memH,300,56,100)}" fill="var(--c1)" opacity=".22"/><path d="${linePath(state.memH,300,56,100)}" fill="none" stroke="var(--c1)" stroke-width="1.6"/>` + `<line x1="0" x2="300" y1="${56*.2}" y2="${56*.2}" stroke="var(--red)" stroke-dasharray="3 3" opacity=".5"/>`;
+  procs($('#memProcs'), memProcs, v => v.toFixed(1)+' GB', 12);
+
+  // cpu
+  ring($('#cpuRing'), [[state.user,'var(--c1)'],[state.sys,'var(--c2)']]);
+  $('#cpuRingPct').textContent = Math.round(cpu) + '%';
+  $('#cpuUser').textContent = Math.round(state.user) + '%'; $('#cpuSys').textContent = Math.round(state.sys) + '%';
+  $('#cpuGraph').innerHTML = grid(300,56) + `<path d="${areaPath(state.sysH,300,56,50)}" fill="var(--c2)" opacity=".55"/><path d="${areaPath(state.userH,300,56,50,state.sysH)}" fill="var(--c1)" opacity=".5"/>`;
+  $('#cores').innerHTML = state.cores.map((v,i) => `<div class="core"><div class="col"><i style="height:${v}%;background:${i<4?'var(--c1)':'var(--c5)'}"></i></div><span>${i<4?'P':'E'}${i<4?i+1:i-3}</span></div>`).join('');
+  procs($('#cpuProcs'), cpuProcs, v => v.toFixed(1)+'%', 20);
+
+  // disk
+  ring($('#diskRing'), [[72,'var(--c1)'],[8,'var(--c4)']]);
+  const r = state.readH.at(-1), w = state.writeH.at(-1);
+  $('#dRead').innerHTML = `${r.toFixed(1)} <span>MB/s</span>`; $('#dWrite').innerHTML = `${Math.round(w*1000)} <span>KB/s</span>`;
+  spark($('#readSpark'), state.readH, '#5b8def', 5); spark($('#writeSpark'), state.writeH, '#e5884b', 1.5);
+
+  // system
+  $('#gpuVal').textContent = Math.round(state.gpuH.at(-1)) + '%';
+  spark($('#gpuSpark'), state.gpuH, '#b07fd6', 50);
+  $('#netGraph').innerHTML = grid(300,56) + `<path d="${areaPath(state.downH,300,56,2.5)}" fill="var(--c5)" opacity=".3"/><path d="${linePath(state.downH,300,56,2.5)}" fill="none" stroke="var(--c5)" stroke-width="1.5"/><path d="${linePath(state.upH,300,56,2.5)}" fill="none" stroke="var(--c3)" stroke-width="1.5"/>`;
+  $('#netNow').innerHTML = `↓ ${state.downH.at(-1).toFixed(1)} MB/s&nbsp; ↑ ${Math.round(state.upH.at(-1)*1000)} KB/s`;
+}
+function tick(){
+  state.mem = walk(state.mem, 70, 90, 3); push(state.memH, state.mem);
+  state.user = walk(state.user, 3, 35, 6); state.sys = walk(state.sys, 2, 15, 3);
+  push(state.userH, state.user); push(state.sysH, state.sys);
+  push(state.downH, walk(state.downH.at(-1), 0, 2.4, 1)); push(state.upH, walk(state.upH.at(-1), 0, .6, .2));
+  push(state.gpuH, walk(state.gpuH.at(-1), 3, 45, 10));
+  push(state.readH, walk(state.readH.at(-1), 0, 5, 2)); push(state.writeH, walk(state.writeH.at(-1), 0, 1.5, .5));
+  state.cores = state.cores.map((v,i) => walk(v, 1, i<4 ? 90 : 40, 18));
+  cpuProcs[0][2] = walk(cpuProcs[0][2], 2, 18, 4);
+  render();
+}
+render(); setInterval(tick, 2000);
+</script>
+</body>
+</html>
